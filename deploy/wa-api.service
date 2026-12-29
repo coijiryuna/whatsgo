@@ -1,0 +1,23 @@
+[Unit]
+Description=WhatsApp API Unofficial (Go Fiber + whatsmeow)
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=www-data
+Group=www-data
+WorkingDirectory=/opt/wa-api
+EnvironmentFile=/opt/wa-api/.env
+ExecStart=/opt/wa-api/wa-api
+Restart=always
+RestartSec=5
+LimitNOFILE=65536
+NoNewPrivileges=true
+PrivateTmp=true
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=wa-api
+
+[Install]
+WantedBy=multi-user.target
