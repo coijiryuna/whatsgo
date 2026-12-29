@@ -25,6 +25,7 @@ type SessionManager struct {
 	reconnecting map[string]bool
 	apiKeys      map[string]string
 	webhookURLs  map[string]string
+	incomingRepo *IncomingStore
 
 	baseCtx   context.Context
 	container *sqlstore.Container
@@ -38,6 +39,7 @@ func NewSessionManager(
 	baseCtx context.Context,
 	container *sqlstore.Container,
 	repo *SessionStore,
+	incomingRepo *IncomingStore,
 	webhook *WebhookDispatcher,
 	logLevel string,
 ) *SessionManager {
@@ -46,6 +48,7 @@ func NewSessionManager(
 		reconnecting: make(map[string]bool),
 		apiKeys:      make(map[string]string),
 		webhookURLs:  make(map[string]string),
+		incomingRepo: incomingRepo,
 		baseCtx:      baseCtx,
 		container:    container,
 		repo:         repo,
@@ -292,6 +295,12 @@ func (m *SessionManager) newBoundClient(sessionID string, deviceStore *store.Dev
 			// Abaikan pesan dari diri sendiri agar webhook tidak memicu loop.
 			if evt.Info.IsFromMe {
 				return
+			}
+			// Simpan pesan masuk ke database.
+			if m.incomingRepo != nil {
+				insertCtx, cancel := context.WithTimeout(m.baseCtx, 10*time.Second)
+				_ = m.incomingRepo.Insert(insertCtx, sessionID, evt.Info.Chat.String(), ExtractMessageText(evt), evt.Info.IsGroup, evt.Info.Timestamp.Unix())
+				cancel()
 			}
 			if !m.webhook.Enabled() && m.GetWebhookURL(sessionID) == "" {
 				return

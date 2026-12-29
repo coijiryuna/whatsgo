@@ -83,6 +83,7 @@ curl -X POST http://127.0.0.1:8080/api/number/check \
 ### Kontak & Grup
 - `GET /api/contacts/:session_id` → daftar kontak.
 - `GET /api/groups/:session_id` → daftar grup yang diikuti.
+- `GET /api/messages/incoming/:session_id` → daftar pesan masuk (terbaru dulu).
 
 ### Lainnya
 - `GET /health` → health check.

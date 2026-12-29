@@ -98,6 +98,15 @@ func main() {
 	}
 	initCancel()
 
+	// Inisialisasi tabel pesan masuk.
+	incomingStore := whatsapp.NewIncomingStore(db)
+	incomingCtx, incomingCancel := context.WithTimeout(ctx, 15*time.Second)
+	if err := incomingStore.EnsureSchema(incomingCtx); err != nil {
+		incomingCancel()
+		log.Fatalf("gagal membuat tabel incoming_messages: %v", err)
+	}
+	incomingCancel()
+
 	userStore := auth.NewUserStore(db)
 	adminCtx, adminCancel := context.WithTimeout(ctx, 15*time.Second)
 	if err := userStore.EnsureSchema(adminCtx); err != nil {
@@ -146,7 +155,7 @@ func main() {
 
 	// Siapkan webhook dispatcher & thread-safe SessionManager.
 	webhookDispatcher := whatsapp.NewWebhookDispatcher(cfg.WebhookURL, cfg.WebhookTimeout)
-	manager := whatsapp.NewSessionManager(ctx, container, sessionRepo, webhookDispatcher, cfg.WALogLevel)
+	manager := whatsapp.NewSessionManager(ctx, container, sessionRepo, incomingStore, webhookDispatcher, cfg.WALogLevel)
 	queueManager := whatsapp.NewQueueManager(ctx, manager, whatsapp.QueueConfig{
 		MinDelayMs:       cfg.MinDelayMs,
 		MaxDelayMs:       cfg.MaxDelayMs,
@@ -219,6 +228,7 @@ func main() {
 	dashboardHandler := handler.NewDashboardHandler(manager, queueManager, sessionRepo, userStore, cfg.APIKey, cfg.DashboardSecret, cfg.CookieSecure, cfg.SessionTTL)
 
 	contactHandler := handler.NewContactHandler(manager)
+	incomingHandler := handler.NewIncomingMessageHandler(manager, incomingStore)
 
 	// Manajemen sesi multi-device.
 	api.Post("/session/start", middleware.APIKeyAuth(cfg.APIKey), sessionHandler.Start)
@@ -231,6 +241,9 @@ func main() {
 	// Daftar kontak dan grup per sesi.
 	api.Get("/contacts/:session_id", contactHandler.Contacts)
 	api.Get("/groups/:session_id", contactHandler.Groups)
+
+	// Daftar pesan masuk per sesi.
+	api.Get("/messages/incoming/:session_id", incomingHandler.List)
 
 	// Pengiriman pesan dengan validasi VerifyWhatsAppNumber wajib.
 	api.Post("/message/send-text", messageHandler.SendText)
@@ -255,6 +268,7 @@ func main() {
 	admin.Post("/numbers/check", numberHandler.Check)
 	admin.Get("/contacts/:session_id", contactHandler.Contacts)
 	admin.Get("/groups/:session_id", contactHandler.Groups)
+	admin.Get("/messages/incoming/:session_id", incomingHandler.List)
 	admin.Post("/messages/text", messageHandler.SendText)
 	admin.Post("/messages/media", messageHandler.SendMedia)
 	admin.Post("/messages/file", messageHandler.SendFile)

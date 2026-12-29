@@ -879,6 +879,7 @@
               body: "Param path: session_id",
               response: '{ "status": true, "total": 3, "groups": [...] }',
             },
+            { method: 'GET', path: '/api/messages/incoming/:session_id', desc: 'Daftar pesan masuk (terbaru dulu).', body: 'Param path: session_id', response: '{ "status": true, "total": 5, "messages": [{ "jid": "628...@s.whatsapp.net", "message_text": "Halo", "is_group": false, "timestamp": 1735491600 }] }' },
           ],
           response: null,
           error: "",
