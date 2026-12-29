@@ -79,11 +79,11 @@ curl -X POST http://127.0.0.1:8080/api/number/check \
 - `POST /api/message/send-text` — Body: `{ "session_id", "to", "message", "async" }`.
 - `POST /api/message/send-media` — Body: `{ "session_id", "to", "media_url", "caption", "type": "image|document", "async" }`.
 - `POST /api/message/send-file` — Multipart: `session_id`, `to`, `file`, `type` (opsional), `caption`, `async`.
+- `GET /api/messages/incoming/:session_id` → daftar pesan masuk (terbaru dulu).
 
 ### Kontak & Grup
 - `GET /api/contacts/:session_id` → daftar kontak.
 - `GET /api/groups/:session_id` → daftar grup yang diikuti.
-- `GET /api/messages/incoming/:session_id` → daftar pesan masuk (terbaru dulu).
 
 ### Lainnya
 - `GET /health` → health check.
