@@ -111,7 +111,21 @@ curl -X POST http://127.0.0.1:8080/api/number/check \
 - Semua pengiriman pesan wajib lolos `VerifyWhatsAppNumber` (nomor personal lewat `IsOnWhatsApp`).
 - Antrean per sesi dengan jeda acak `MIN_DELAY_MS`–`MAX_DELAY_MS` dan status mengetik.
 
+## 9. Webhook Pesan Masuk
 
+- Session Webhook: `http://domain-anda.com/webhook/whatsapp`
+- Payload yang dikirim:
+
+```json
+{
+  "session_id": "nomor_1",
+  "from": "62812...@s.whatsapp.net",
+  "sender_name": "Nama",
+  "message_text": "Halo",
+  "timestamp": 1735491600,
+  "is_group": false
+}
+```
 ## Peringatan: Gunakan dengan bijak, jangan spam, hormati privasi pengguna, untuk menghindari pemblokiran akun WhatsApp.
 
 License: MIT (c) 2026 [CoijiRyuna](https://github.com/coijiryuna)
