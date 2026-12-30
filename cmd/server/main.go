@@ -224,7 +224,7 @@ func main() {
 
 	sessionHandler := handler.NewSessionHandler(manager, queueManager, cfg.QRTimeout)
 	numberHandler := handler.NewNumberHandler(manager)
-	messageHandler := handler.NewMessageHandler(manager, queueManager, cfg.MaxMediaSizeBytes)
+	messageHandler := handler.NewMessageHandler(manager, queueManager, incomingStore, cfg.MaxMediaSizeBytes)
 	dashboardHandler := handler.NewDashboardHandler(manager, queueManager, sessionRepo, userStore, cfg.APIKey, cfg.DashboardSecret, cfg.CookieSecure, cfg.SessionTTL)
 
 	contactHandler := handler.NewContactHandler(manager)
@@ -244,6 +244,7 @@ func main() {
 
 	// Daftar pesan masuk per sesi.
 	api.Get("/messages/incoming/:session_id", incomingHandler.List)
+	api.Get("/messages/conversation/:session_id/:jid", incomingHandler.Conversation)
 
 	// Pengiriman pesan dengan validasi VerifyWhatsAppNumber wajib.
 	api.Post("/message/send-text", messageHandler.SendText)
@@ -269,6 +270,7 @@ func main() {
 	admin.Get("/contacts/:session_id", contactHandler.Contacts)
 	admin.Get("/groups/:session_id", contactHandler.Groups)
 	admin.Get("/messages/incoming/:session_id", incomingHandler.List)
+	admin.Get("/messages/conversation/:session_id/:jid", incomingHandler.Conversation)
 	admin.Post("/messages/text", messageHandler.SendText)
 	admin.Post("/messages/media", messageHandler.SendMedia)
 	admin.Post("/messages/file", messageHandler.SendFile)

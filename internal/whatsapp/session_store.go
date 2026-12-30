@@ -3,6 +3,7 @@ package whatsapp
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -91,6 +92,18 @@ func (s *SessionStore) Owner(ctx context.Context, sessionID string) (string, err
 		return "", fmt.Errorf("gagal membaca owner sesi: %w", err)
 	}
 	return owner, nil
+}
+
+// GetAPIKey mengembalikan API key per session_id dari database.
+func (s *SessionStore) GetAPIKey(ctx context.Context, sessionID string) (string, error) {
+	var apiKey string
+	if err := s.db.QueryRowContext(ctx, `SELECT api_key FROM wa_sessions WHERE session_id = $1;`, sessionID).Scan(&apiKey); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return "", nil
+		}
+		return "", fmt.Errorf("gagal membaca API key sesi: %w", err)
+	}
+	return apiKey, nil
 }
 
 // ListByOwner mengambil seluruh sesi milik owner (admin/kosong mengambil semua).

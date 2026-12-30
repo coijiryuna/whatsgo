@@ -24,15 +24,17 @@ import (
 type MessageHandler struct {
 	manager           *whatsapp.SessionManager
 	queue             *whatsapp.QueueManager
+	repo              *whatsapp.IncomingStore
 	maxMediaSizeBytes int64
 	httpClient        *http.Client
 }
 
 // NewMessageHandler membuat instance baru MessageHandler.
-func NewMessageHandler(manager *whatsapp.SessionManager, queue *whatsapp.QueueManager, maxMediaSizeBytes int64) *MessageHandler {
+func NewMessageHandler(manager *whatsapp.SessionManager, queue *whatsapp.QueueManager, repo *whatsapp.IncomingStore, maxMediaSizeBytes int64) *MessageHandler {
 	return &MessageHandler{
 		manager:           manager,
 		queue:             queue,
+		repo:              repo,
 		maxMediaSizeBytes: maxMediaSizeBytes,
 		httpClient: &http.Client{
 			Timeout: 30 * time.Second,
@@ -142,6 +144,11 @@ func (h *MessageHandler) SendText(c *fiber.Ctx) error {
 			"message": err.Error(),
 		})
 	}
+
+	// Simpan pesan keluar teks ke riwayat percakapan.
+	phoneOut := whatsapp.ExtractPhoneNumberFromJID(req.To)
+	jidOut := phoneOut + "@s.whatsapp.net"
+	_ = h.repo.Insert(c.UserContext(), req.SessionID, jidOut, phoneOut, "", req.Message, false, "out", time.Now().Unix())
 
 	if async {
 		return c.Status(fiber.StatusAccepted).JSON(fiber.Map{
@@ -536,6 +543,11 @@ func (h *MessageHandler) SendMedia(c *fiber.Ctx) error {
 			"message": err.Error(),
 		})
 	}
+
+	// Simpan pesan keluar media ke riwayat percakapan.
+	phoneOut := whatsapp.ExtractPhoneNumberFromJID(req.To)
+	jidOut := phoneOut + "@s.whatsapp.net"
+	_ = h.repo.Insert(c.UserContext(), req.SessionID, jidOut, phoneOut, "", req.Caption, false, "out", time.Now().Unix())
 
 	if async {
 		return c.Status(fiber.StatusAccepted).JSON(fiber.Map{

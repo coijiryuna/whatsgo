@@ -9,10 +9,7 @@
     <script>
       tailwind.config = { darkMode: "class" };
     </script>
-    <script
-      defer
-      src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"
-    ></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
     <style>
       body {
         font-family:
@@ -35,10 +32,8 @@
   </head>
   <body
     class="h-full bg-gray-100 text-gray-900 dark:bg-gray-900 dark:text-gray-100"
-    x-data="dashboard()"
-    x-init="init()"
   >
-    <div class="min-h-full">
+    <div id="app">
       <header class="bg-white dark:bg-gray-800 shadow">
         <div
           class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between"
@@ -57,42 +52,44 @@
           <div class="flex items-center gap-2">
             <button
               type="button"
-              @click="toggleTheme()"
+              @click="toggleTheme"
               class="px-3 py-2 rounded-sm bg-transparent text-sm"
               aria-label="Ganti tema"
             >
-              <svg
-                x-show="!dark"
-                class="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
-                />
-              </svg>
-              <svg
-                x-show="dark"
-                class="w-5 h-5"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
-                />
-              </svg>
+              <template v-if="!dark">
+                <svg
+                  class="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"
+                  />
+                </svg>
+              </template>
+              <template v-else>
+                <svg
+                  class="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"
+                  />
+                </svg>
+              </template>
             </button>
             <button
               type="button"
-              @click="logout()"
+              @click="logout"
               class="px-3 py-2 rounded-sm bg-red-500 hover:bg-red-600 text-white text-sm font-medium"
             >
               <svg
@@ -121,29 +118,24 @@
 
       <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
         <div
-          x-show="error"
+          v-show="error"
           class="px-4 py-3 rounded-sm bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300 text-sm"
-          x-text="error"
-        ></div>
+        >
+          {{ error }}
+        </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div
             class="stat-card bg-white dark:bg-gray-800 rounded-sm shadow p-5"
           >
             <p class="text-sm text-gray-500 dark:text-gray-400">Total Sesi</p>
-            <p
-              class="text-3xl font-bold mt-1"
-              x-text="stats.total_sessions || 0"
-            ></p>
+            <p class="text-3xl font-bold mt-1">{{ stats.total_sessions || 0 }}</p>
           </div>
           <div
             class="stat-card bg-white dark:bg-gray-800 rounded-sm shadow p-5"
           >
             <p class="text-sm text-gray-500 dark:text-gray-400">Sesi Aktif</p>
-            <p
-              class="text-3xl font-bold mt-1 text-green-600"
-              x-text="stats.active_sessions || 0"
-            ></p>
+            <p class="text-3xl font-bold mt-1 text-green-600">{{ stats.active_sessions || 0 }}</p>
           </div>
           <div
             class="stat-card bg-white dark:bg-gray-800 rounded-sm shadow p-5"
@@ -151,10 +143,7 @@
             <p class="text-sm text-gray-500 dark:text-gray-400">
               Sesi Terputus
             </p>
-            <p
-              class="text-3xl font-bold mt-1 text-red-600"
-              x-text="stats.disconnected_sessions || 0"
-            ></p>
+            <p class="text-3xl font-bold mt-1 text-red-600">{{ stats.disconnected_sessions || 0 }}</p>
           </div>
           <div
             class="stat-card bg-white dark:bg-gray-800 rounded-sm shadow p-5"
@@ -162,10 +151,7 @@
             <p class="text-sm text-gray-500 dark:text-gray-400">
               Total Antrean
             </p>
-            <p
-              class="text-3xl font-bold mt-1 text-indigo-600"
-              x-text="stats.pending_queue || 0"
-            ></p>
+            <p class="text-3xl font-bold mt-1 text-indigo-600">{{ stats.pending_queue || 0 }}</p>
           </div>
         </div>
 
@@ -176,23 +162,24 @@
             <h2 class="text-lg uppercase font-semibold">Manajemen Perangkat</h2>
             <div class="flex items-center gap-2">
               <input
-                x-model="sessionId"
+                v-model="sessionId"
                 type="text"
                 placeholder="session_id baru"
                 class="px-3 py-2 rounded-sm border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm"
               />
               <input
-                x-model="webhookUrl"
+                v-model="webhookUrl"
                 type="url"
                 placeholder="Webhook URL (opsional)"
                 class="px-3 py-2 rounded-sm border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm"
               />
               <button
-                @click="startSession()"
+                @click="startSession"
                 class="px-6 py-2 rounded-sm bg-green-500 hover:bg-green-600 text-white text-sm font-medium flex items-center gap-2"
                 title="Buat sesi baru dengan session_id unik. Jika webhook URL diisi, pesan masuk akan dikirim ke URL tersebut."
               >
-<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-qrcode"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /><path d="M7 17l0 .01" /><path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /><path d="M7 7l0 .01" /><path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /><path d="M17 7l0 .01" /><path d="M14 14l3 0" /><path d="M20 14l0 .01" /><path d="M14 14l0 3" /><path d="M14 20l3 0" /><path d="M17 17l3 0" /><path d="M20 17l0 3" /></svg>              Start Sesi
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-qrcode"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M4 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /><path d="M7 17l0 .01" /><path d="M14 5a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /><path d="M7 7l0 .01" /><path d="M4 15a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v4a1 1 0 0 1 -1 1h-4a1 1 0 0 1 -1 -1l0 -4" /><path d="M17 7l0 .01" /><path d="M14 14l3 0" /><path d="M20 14l0 .01" /><path d="M14 14l0 3" /><path d="M14 20l3 0" /><path d="M17 17l3 0" /><path d="M20 17l0 3" /></svg>
+                Start Sesi
               </button>
             </div>
           </div>
@@ -211,96 +198,61 @@
                 </tr>
               </thead>
               <tbody>
-                <template x-for="session in sessions" :key="session.session_id">
-                  <tr class="border-t border-gray-100 dark:border-gray-700">
-                    <td
-                      class="px-3 py-2 font-mono"
-                      x-text="session.session_id"
-                    ></td>
-                    <td class="px-3 py-2">
-                      <span
-                        class="px-2 py-1 rounded-sm text-xs font-semibold"
-                        :class="session.status === 'CONNECTED' ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'"
-                        x-text="session.status"
-                      ></span>
-                    </td>
-                    <td class="px-3 py-2" x-text="session.phone || '-'"></td>
-                    <td
-                      class="px-3 py-2"
-                      x-text="session.push_name || '-'"
-                    ></td>
-                    <td class="px-3 py-2" x-text="session.pending_queue"></td>
-                    <td class="px-3 py-2">
-                      <button
-                        @click="copy(session.api_key)"
-                        class="px-2 py-1 rounded-sm bg-gray-200 dark:bg-gray-700 text-xs"
-                        title="Klik untuk menyalin API Key ke clipboard"
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-copy"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666" /><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" /></svg>
-                      </button>
-                    </td>
-                    <td class="px-3 py-2 space-x-2">
-                      <button
-                        @click="showStatus(session)"
-                        class="px-2 py-1 rounded-sm bg-gray-200 dark:bg-gray-700 text-xs"
-                        title="Klik untuk melihat status sesi secara detail"
-                      >
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-checkbox"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 11l3 3l8 -8" /><path d="M20 12v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h9" /></svg>
-                      </button>
-                      <button
-                        @click="startSessionWith(session.session_id)"
-                        class="px-2 py-1 rounded-sm bg-blue-500 hover:bg-blue-600 text-white text-xs"
-                        title="Klik untuk memulai ulang sesi ini (jika terputus, akan mencoba login ulang)"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="18"
-                          height="18"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          class="icon icon-tabler icons-tabler-outline icon-tabler-scan"
-                        >
-                          <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                          <path d="M5 12h14" />
-                          <path d="M3 7v-2a2 2 0 0 1 2 -2h2" />
-                          <path d="M3 17v2a2 2 0 0 0 2 2h2" />
-                          <path d="M17 3h2a2 2 0 0 1 2 2v2" />
-                          <path d="M17 21h2a2 2 0 0 0 2 -2v-2" />
-                        </svg>
-                      </button>
-                      <button
-                        @click="logoutSession(session)"
-                        class="px-2 py-1 rounded-sm bg-red-500 hover:bg-red-600 text-white text-xs"
-                        title="Klik untuk logout sesi ini (menghapus data sesi, perlu login ulang)"
-                      >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          width="18"
-                          height="18"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          class="icon icon-tabler icons-tabler-outline icon-tabler-logout"
-                        >
-                          <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                          <path
-                            d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2"
-                          />
-                          <path d="M9 12h12l-3 -3" />
-                          <path d="M18 15l3 -3" />
-                        </svg>
-                      </button>
-                    </td>
-                  </tr>
-                </template>
-                <tr x-show="sessions.length === 0">
+                <tr
+                  v-for="session in sessions"
+                  :key="session.session_id"
+                  class="border-t border-gray-100 dark:border-gray-700"
+                >
+                  <td class="px-3 py-2 font-mono">{{ session.session_id }}</td>
+                  <td class="px-3 py-2">
+                    <span
+                      :class="
+                        session.status === 'CONNECTED'
+                          ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
+                          : 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
+                      "
+                      class="px-2 py-1 rounded-sm text-xs font-semibold"
+                    >
+                      {{ session.status }}
+                    </span>
+                  </td>
+                  <td class="px-3 py-2">{{ session.phone || '-' }}</td>
+                  <td class="px-3 py-2">{{ session.push_name || '-' }}</td>
+                  <td class="px-3 py-2">{{ session.pending_queue }}</td>
+                  <td class="px-3 py-2">
+                    <button
+                      @click="copy(session.api_key)"
+                      class="px-2 py-1 rounded-sm bg-gray-200 dark:bg-gray-700 text-xs"
+                      title="Klik untuk menyalin API Key ke clipboard"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-copy"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M7 9.667a2.667 2.667 0 0 1 2.667 -2.667h8.666a2.667 2.667 0 0 1 2.667 2.667v8.666a2.667 2.667 0 0 1 -2.667 2.667h-8.666a2.667 2.667 0 0 1 -2.667 -2.667l0 -8.666" /><path d="M4.012 16.737a2.005 2.005 0 0 1 -1.012 -1.737v-10c0 -1.1 .9 -2 2 -2h10c.75 0 1.158 .385 1.5 1" /></svg>
+                    </button>
+                  </td>
+                  <td class="px-3 py-2 space-x-2">
+                    <button
+                      @click="showStatus(session)"
+                      class="px-2 py-1 rounded-sm bg-gray-200 dark:bg-gray-700 text-xs"
+                      title="Klik untuk melihat status sesi secara detail"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-checkbox"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M9 11l3 3l8 -8" /><path d="M20 12v6a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2v-12a2 2 0 0 1 2 -2h9" /></svg>
+                    </button>
+                    <button
+                      @click="startSessionWith(session.session_id)"
+                      class="px-2 py-1 rounded-sm bg-blue-500 hover:bg-blue-600 text-white text-xs"
+                      title="Klik untuk memulai ulang sesi ini (jika terputus, akan mencoba login ulang)"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-scan"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M5 12h14" /><path d="M3 7v-2a2 2 0 0 1 2 -2h2" /><path d="M3 17v2a2 2 0 0 0 2 2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M17 21h2a2 2 0 0 0 2 -2v-2" /></svg>
+                    </button>
+                    <button
+                      @click="logoutSession(session)"
+                      class="px-2 py-1 rounded-sm bg-red-500 hover:bg-red-600 text-white text-xs"
+                      title="Klik untuk logout sesi ini (menghapus data sesi, perlu login ulang)"
+                    >
+                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon icon-tabler icons-tabler-outline icon-tabler-logout"><path stroke="none" d="M0 0h24v24H0z" fill="none" /><path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2" /><path d="M9 12h12l-3 -3" /><path d="M18 15l3 -3" /></svg>
+                    </button>
+                  </td>
+                </tr>
+                <tr v-if="sessions.length === 0">
                   <td
                     colspan="7"
                     class="px-3 py-4 text-center text-gray-500 dark:text-gray-400"
@@ -318,66 +270,69 @@
         >
           <div class="flex gap-2">
             <button
-              @click="tab='text'"
-              :class="tab==='text' ? 'bg-green-500 text-white' : 'bg-gray-200 dark:bg-gray-700'"
+              @click="tab = 'text'"
+              :class="tab === 'text' ? 'bg-green-500 text-white' : 'bg-gray-200 dark:bg-gray-700'"
               class="px-4 py-2 rounded-sm text-sm font-medium"
             >
               Kirim & Cek Nomor
             </button>
             <button
-              @click="tab='bulk'"
-              :class="tab==='bulk' ? 'bg-green-500 text-white' : 'bg-gray-200 dark:bg-gray-700'"
+              @click="tab = 'bulk'"
+              :class="tab === 'bulk' ? 'bg-green-500 text-white' : 'bg-gray-200 dark:bg-gray-700'"
               class="px-4 py-2 rounded-sm text-sm font-medium"
             >
               Cek Nomor Massal
             </button>
             <button
-              @click="tab='api'; loadInfo();"
-              :class="tab==='api' ? 'bg-green-500 text-white' : 'bg-gray-200 dark:bg-gray-700'"
+              @click="tab = 'api'; loadInfo();"
+              :class="tab === 'api' ? 'bg-green-500 text-white' : 'bg-gray-200 dark:bg-gray-700'"
               class="px-4 py-2 rounded-sm text-sm font-medium"
             >
               Info Integrasi API
             </button>
             <button
-              @click="tab='docs'"
-              :class="tab==='docs' ? 'bg-green-500 text-white' : 'bg-gray-200 dark:bg-gray-700'"
+              @click="tab = 'docs'"
+              :class="tab === 'docs' ? 'bg-green-500 text-white' : 'bg-gray-200 dark:bg-gray-700'"
               class="px-4 py-2 rounded-sm text-sm font-medium"
             >
               Dokumentasi API
             </button>
             <button
-              @click="tab='contacts'"
-              :class="tab==='contacts' ? 'bg-green-500 text-white' : 'bg-gray-200 dark:bg-gray-700'"
+              @click="tab = 'contacts'"
+              :class="tab === 'contacts' ? 'bg-green-500 text-white' : 'bg-gray-200 dark:bg-gray-700'"
               class="px-4 py-2 rounded-sm text-sm font-medium"
             >
               Kontak & Grup
             </button>
+            <button
+              @click="tab = 'livechat'"
+              :class="tab === 'livechat' ? 'bg-green-500 text-white' : 'bg-gray-200 dark:bg-gray-700'"
+              class="px-4 py-2 rounded-sm text-sm font-medium"
+            >
+              Live Chat
+            </button>
           </div>
 
-          <div x-show="tab==='text'" class="space-y-4">
+          <div v-show="tab === 'text'" class="space-y-4">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium mb-1">Sesi Aktif</label>
                 <select
-                  x-model="selectedSession"
+                  v-model="selectedSession"
                   class="w-full px-3 py-2 rounded-sm border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900"
                 >
                   <option value="">Pilih sesi</option>
-                  <template
-                    x-for="session in sessions"
+                  <option
+                    v-for="session in sessions"
                     :key="session.session_id"
-                  >
-                    <option
-                      :value="session.session_id"
-                      x-text="session.session_id"
-                    ></option>
-                  </template>
+                    :value="session.session_id"
+                  >{{ session.session_id }}</option>
                 </select>
               </div>
               <div>
                 <label class="block text-sm font-medium mb-1">Tipe</label>
                 <select
-                  x-model="sendType"
+                  v-model="sendType"
                   class="w-full px-3 py-2 rounded-sm border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900"
                 >
                   <option value="text">Teks</option>
@@ -390,7 +345,7 @@
                   >Nomor Tujuan</label
                 >
                 <input
-                  x-model="to"
+                  v-model="to"
                   type="text"
                   placeholder="0812..."
                   class="w-full px-3 py-2 rounded-sm border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900"
@@ -398,26 +353,26 @@
               </div>
               <div class="flex items-end gap-2">
                 <label class="inline-flex items-center gap-2 text-sm">
-                  <input x-model="asyncMode" type="checkbox" class="rounded" />
+                  <input v-model="asyncMode" type="checkbox" class="rounded" />
                   Mode Async Queue
                 </label>
               </div>
             </div>
 
-            <div x-show="sendType === 'text'">
+            <div v-show="sendType === 'text'">
               <label class="block text-sm font-medium mb-1">Pesan</label>
               <textarea
-                x-model="message"
+                v-model="message"
                 rows="3"
                 class="w-full px-3 py-2 rounded-sm border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900"
               ></textarea>
             </div>
 
-            <div x-show="sendType !== 'text'" class="space-y-4">
+            <div v-show="sendType !== 'text'" class="space-y-4">
               <div>
                 <label class="block text-sm font-medium mb-1">Media URL</label>
                 <input
-                  x-model="mediaUrl"
+                  v-model="mediaUrl"
                   type="url"
                   placeholder="https://..."
                   class="w-full px-3 py-2 rounded-sm border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900"
@@ -426,7 +381,7 @@
               <div>
                 <label class="block text-sm font-medium mb-1">Caption</label>
                 <input
-                  x-model="caption"
+                  v-model="caption"
                   type="text"
                   class="w-full px-3 py-2 rounded-sm border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900"
                 />
@@ -434,7 +389,7 @@
             </div>
 
             <button
-              @click="sendMessage()"
+              @click="sendMessage"
               class="px-4 py-2 rounded-sm bg-green-500 hover:bg-green-600 text-white text-sm font-medium"
             >
               Kirim
@@ -447,12 +402,16 @@
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
                 <div>
                   <label class="block text-sm font-medium mb-1">File</label>
-                  <input x-ref="fileInput" type="file" class="w-full text-sm" />
+                  <input
+                    ref="fileInput"
+                    type="file"
+                    class="w-full text-sm"
+                  />
                 </div>
                 <div>
                   <label class="block text-sm font-medium mb-1">Tipe</label>
                   <select
-                    x-model="fileType"
+                    v-model="fileType"
                     class="w-full px-3 py-2 rounded-sm border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900"
                   >
                     <option value="">Otomatis</option>
@@ -464,13 +423,13 @@
               <div>
                 <label class="block text-sm font-medium mb-1">Caption</label>
                 <input
-                  x-model="fileCaption"
+                  v-model="fileCaption"
                   type="text"
                   class="w-full px-3 py-2 rounded-sm border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900"
                 />
               </div>
               <button
-                @click="sendFile()"
+                @click="sendFile"
                 class="px-4 py-2 rounded-sm bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-medium"
               >
                 Kirim File
@@ -478,20 +437,19 @@
             </div>
           </div>
 
-          <div x-show="tab==='bulk'" class="space-y-4">
+          <div v-show="tab === 'bulk'" class="space-y-4">
             <div>
               <label class="block text-sm font-medium mb-1">Sesi Aktif</label>
               <select
-                x-model="bulkSession"
+                v-model="bulkSession"
                 class="w-full px-3 py-2 rounded-sm border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900"
               >
                 <option value="">Pilih sesi</option>
-                <template x-for="session in sessions" :key="session.session_id">
-                  <option
-                    :value="session.session_id"
-                    x-text="session.session_id"
-                  ></option>
-                </template>
+                <option
+                  v-for="session in sessions"
+                  :key="session.session_id"
+                  :value="session.session_id"
+                >{{ session.session_id }}</option>
               </select>
             </div>
             <div>
@@ -499,19 +457,22 @@
                 >Nomor (satu per baris)</label
               >
               <textarea
-                x-model="bulkNumbers"
+                v-model="bulkNumbers"
                 rows="6"
                 class="w-full px-3 py-2 rounded-sm border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900"
               ></textarea>
             </div>
             <button
-              @click="checkNumbers()"
+              @click="checkNumbers"
               class="px-4 py-2 rounded-sm bg-green-500 hover:bg-green-600 text-white text-sm font-medium"
             >
               Cek Nomor
             </button>
 
-            <div class="overflow-x-auto" x-show="results.length">
+            <div
+              v-show="results.length"
+              class="overflow-x-auto"
+            >
               <table class="min-w-full text-sm">
                 <thead class="bg-gray-50 dark:bg-gray-900/40">
                   <tr>
@@ -522,49 +483,46 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <template
-                    x-for="result in results"
+                  <tr
+                    v-for="result in results"
                     :key="result.input_number"
+                    class="border-t border-gray-100 dark:border-gray-700"
                   >
-                    <tr class="border-t border-gray-100 dark:border-gray-700">
-                      <td class="px-3 py-2" x-text="result.input_number"></td>
-                      <td
-                        class="px-3 py-2"
-                        x-text="result.normalized_number"
-                      ></td>
-                      <td class="px-3 py-2">
-                        <span
-                          class="px-2 py-1 rounded-sm text-xs font-semibold"
-                          :class="result.is_registered ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300' : 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'"
-                          x-text="result.is_registered ? 'Terdaftar' : 'Tidak Terdaftar'"
-                        ></span>
-                      </td>
-                      <td
-                        class="px-3 py-2 font-mono"
-                        x-text="result.jid || '-'"
-                      ></td>
-                    </tr>
-                  </template>
+                    <td class="px-3 py-2">{{ result.input_number }}</td>
+                    <td class="px-3 py-2">{{ result.normalized_number }}</td>
+                    <td class="px-3 py-2">
+                      <span
+                        :class="
+                          result.is_registered
+                            ? 'bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300'
+                            : 'bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300'
+                        "
+                        class="px-2 py-1 rounded-sm text-xs font-semibold"
+                      >
+                        {{ result.is_registered ? 'Terdaftar' : 'Tidak Terdaftar' }}
+                      </span>
+                    </td>
+                    <td class="px-3 py-2 font-mono">{{ result.jid || '-' }}</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
           </div>
 
-          <div x-show="tab==='api'" class="space-y-4">
+          <div v-show="tab === 'api'" class="space-y-4">
             <div>
               <label class="block text-sm font-medium mb-1">Sesi</label>
               <select
-                x-model="infoSession"
-                @change="loadInfo()"
+                v-model="infoSession"
+                @change="loadInfo"
                 class="w-full px-3 py-2 rounded-sm border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900"
               >
                 <option value="">Pilih sesi</option>
-                <template x-for="session in sessions" :key="session.session_id">
-                  <option
-                    :value="session.session_id"
-                    x-text="session.session_id"
-                  ></option>
-                </template>
+                <option
+                  v-for="session in sessions"
+                  :key="session.session_id"
+                  :value="session.session_id"
+                >{{ session.session_id }}</option>
               </select>
             </div>
             <div>
@@ -572,7 +530,7 @@
               <div class="flex items-center gap-2">
                 <input
                   :type="showKey ? 'text' : 'password'"
-                  x-model="apiKey"
+                  v-model="apiKey"
                   readonly
                   class="flex-1 px-3 py-2 rounded-sm border border-gray-300 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 font-mono text-sm"
                 />
@@ -594,56 +552,55 @@
               <p class="text-sm font-medium mb-1">Contoh cURL</p>
               <pre
                 class="bg-gray-50 dark:bg-gray-900 rounded-sm p-3 text-xs overflow-x-auto"
-                x-text="pretty({curl: examples.curl})"
-              ></pre>
+              >{{ pretty({ curl: examples.curl }) }}</pre>
             </div>
             <div>
               <p class="text-sm font-medium mb-1">Contoh PHP</p>
               <pre
                 class="bg-gray-50 dark:bg-gray-900 rounded-sm p-3 text-xs overflow-x-auto"
-                x-text="pretty({php: examples.php})"
-              ></pre>
+              >{{ pretty({ php: examples.php }) }}</pre>
             </div>
             <div>
               <p class="text-sm font-medium mb-1">Contoh Node.js</p>
               <pre
                 class="bg-gray-50 dark:bg-gray-900 rounded-sm p-3 text-xs overflow-x-auto"
-                x-text="pretty({node: examples.node})"
-              ></pre>
+              >{{ pretty({ node: examples.node }) }}</pre>
             </div>
           </div>
 
-          <div x-show="tab==='contacts'" class="space-y-4">
+          <div v-show="tab === 'contacts'" class="space-y-4">
             <div class="flex items-center gap-2 flex-wrap">
               <select
-                x-model="selectedSession"
+                v-model="selectedSession"
                 class="px-3 py-2 rounded-sm border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm"
               >
                 <option value="">Pilih sesi</option>
-                <template x-for="session in sessions" :key="session.session_id">
-                  <option
-                    :value="session.session_id"
-                    x-text="session.session_id"
-                  ></option>
-                </template>
+                <option
+                  v-for="session in sessions"
+                  :key="session.session_id"
+                  :value="session.session_id"
+                >{{ session.session_id }}</option>
               </select>
               <button
-                @click="loadContacts()"
+                @click="loadContacts"
                 class="px-4 py-2 rounded-sm bg-green-500 hover:bg-green-600 text-white text-sm font-medium"
               >
                 Muat Kontak
               </button>
               <button
-                @click="loadGroups()"
+                @click="loadGroups"
                 class="px-4 py-2 rounded-sm bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium"
               >
                 Muat Grup
               </button>
             </div>
 
-            <div class="overflow-x-auto" x-show="contacts.length">
+            <div
+              v-show="contacts.length"
+              class="overflow-x-auto"
+            >
               <p class="text-sm font-medium mb-1">
-                Kontak (<span x-text="contacts.length"></span>)
+                Kontak (<span>{{ contacts.length }}</span>)
               </p>
               <table class="min-w-full text-sm">
                 <thead class="bg-gray-50 dark:bg-gray-900/40">
@@ -654,26 +611,25 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <template x-for="contact in contacts" :key="contact.jid">
-                    <tr class="border-t border-gray-100 dark:border-gray-700">
-                      <td
-                        class="px-3 py-2"
-                        x-text="contact.full_name || contact.push_name || contact.first_name || '-'"
-                      ></td>
-                      <td class="px-3 py-2" x-text="contact.phone"></td>
-                      <td
-                        class="px-3 py-2 font-mono text-xs"
-                        x-text="contact.jid"
-                      ></td>
-                    </tr>
-                  </template>
+                  <tr
+                    v-for="contact in contacts"
+                    :key="contact.jid"
+                    class="border-t border-gray-100 dark:border-gray-700"
+                  >
+                    <td class="px-3 py-2">{{ contact.full_name || contact.push_name || contact.first_name || '-' }}</td>
+                    <td class="px-3 py-2">{{ contact.phone }}</td>
+                    <td class="px-3 py-2 font-mono text-xs">{{ contact.jid }}</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
 
-            <div class="overflow-x-auto" x-show="groups.length">
+            <div
+              v-show="groups.length"
+              class="overflow-x-auto"
+            >
               <p class="text-sm font-medium mb-1">
-                Grup (<span x-text="groups.length"></span>)
+                Grup (<span>{{ groups.length }}</span>)
               </p>
               <table class="min-w-full text-sm">
                 <thead class="bg-gray-50 dark:bg-gray-900/40">
@@ -684,255 +640,413 @@
                   </tr>
                 </thead>
                 <tbody>
-                  <template x-for="group in groups" :key="group.jid">
-                    <tr class="border-t border-gray-100 dark:border-gray-700">
-                      <td class="px-3 py-2" x-text="group.name || '-'"></td>
-                      <td
-                        class="px-3 py-2"
-                        x-text="group.participant_count"
-                      ></td>
-                      <td
-                        class="px-3 py-2 font-mono text-xs"
-                        x-text="group.jid"
-                      ></td>
-                    </tr>
-                  </template>
+                  <tr
+                    v-for="group in groups"
+                    :key="group.jid"
+                    class="border-t border-gray-100 dark:border-gray-700"
+                  >
+                    <td class="px-3 py-2">{{ group.name || '-' }}</td>
+                    <td class="px-3 py-2">{{ group.participant_count }}</td>
+                    <td class="px-3 py-2 font-mono text-xs">{{ group.jid }}</td>
+                  </tr>
                 </tbody>
               </table>
             </div>
           </div>
 
-          <div x-show="tab==='docs'" class="space-y-3">
-            <template x-for="doc in apiDocs" :key="doc.path + doc.method">
-              <div
-                class="border border-gray-200 dark:border-gray-700 rounded-sm p-3"
-              >
-                <div class="flex items-center gap-2 mb-2">
-                  <span
-                    class="px-2 py-1 rounded-sm text-xs font-bold"
-                    :class="doc.method==='GET'?'bg-blue-100 text-blue-700':'bg-green-100 text-green-700'"
-                    x-text="doc.method"
-                  ></span>
-                  <span class="font-mono text-sm" x-text="doc.path"></span>
+          <div v-show="tab === 'livechat'" class="space-y-4">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <!-- Daftar percakapan -->
+              <div class="lg:col-span-4 space-y-3">
+                <div class="bg-white dark:bg-gray-800 rounded-xl shadow p-4">
+                  <h3 class="text-lg font-semibold mb-3">Percakapan</h3>
+                  <div class="relative">
+                    <input
+                      v-model="lcSearch"
+                      @input="filterConversations"
+                      type="text"
+                      placeholder="Cari nomor atau nama..."
+                      class="w-full px-3 py-2 rounded-sm border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                    />
+                  </div>
+                  <div
+                    v-show="filteredConversations.length"
+                    class="space-y-1 max-h-[600px] overflow-y-auto"
+                  >
+                    <button
+                      v-for="conv in filteredConversations"
+                      :key="conv.phone"
+                      @click="openConversation(conv)"
+                      :class="
+                        selectedJID === conv.jid
+                          ? 'bg-green-100 dark:bg-green-900/40 border border-green-500 dark:border-green-500'
+                          : 'border border-transparent hover:bg-gray-50 dark:hover:bg-gray-700/40'
+                      "
+                      class="w-full flex items-center gap-3 px-3 py-2.5 rounded-sm transition text-sm"
+                    >
+                      <span
+                        class="w-10 h-10 rounded-full bg-gray-200 dark:bg-gray-700 flex items-center justify-center text-xs font-semibold text-gray-600 dark:text-gray-400"
+                      >{{ conv.displayName.charAt(0) }}</span>
+                      <div class="flex-1 min-w-0">
+                        <div class="font-semibold text-gray-900 dark:text-gray-100 truncate">{{ conv.displayName }}</div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ conv.phone }}</div>
+                        <div class="text-xs text-gray-400 dark:text-gray-500 truncate">{{ conv.lastMessage }}</div>
+                      </div>
+                      <span
+                        v-if="conv.unread > 0"
+                        class="text-xs font-medium text-green-600 dark:text-green-400"
+                        >{{ conv.unread }} baru</span
+                      >
+                    </button>
+                  </div>
+                  <div
+                    v-show="filteredConversations.length === 0"
+                    class="text-center py-4 text-sm text-gray-500 dark:text-gray-400"
+                  >
+                    Belum ada percakapan
+                  </div>
                 </div>
-                <p
-                  class="text-sm text-gray-600 dark:text-gray-400 mb-2"
-                  x-text="doc.desc"
-                ></p>
-                <p class="text-xs font-medium mb-1">Body/Params:</p>
-                <pre
-                  class="bg-gray-50 dark:bg-gray-900 rounded-sm p-2 text-xs overflow-x-auto"
-                  x-text="doc.body"
-                ></pre>
-                <p class="text-xs font-medium mt-2 mb-1">Contoh Response:</p>
-                <pre
-                  class="bg-gray-50 dark:bg-gray-900 rounded-sm p-2 text-xs overflow-x-auto"
-                  x-text="doc.response"
-                ></pre>
               </div>
-            </template>
+
+              <!-- Area chat -->
+              <div class="lg:col-span-8 flex flex-col h-[600px]">
+                <div
+                  v-show="!selectedJID"
+                  class="flex-1 flex flex-col items-center justify-center text-gray-400 dark:text-gray-500"
+                >
+                  <p class="text-sm">Pilih percakapan di kiri untuk mulai obrolan</p>
+                </div>
+
+                <div
+                  v-show="selectedJID"
+                  class="flex flex-col h-full bg-white dark:bg-gray-900 rounded-xl shadow overflow-hidden border border-gray-200 dark:border-gray-700"
+                >
+                  <div class="flex items-center justify-between px-4 py-3 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
+                    <div class="flex items-center gap-3">
+                      <span
+                        class="w-8 h-8 rounded-full bg-green-100 dark:bg-green-900/40 flex items-center justify-center text-xs font-bold text-green-700 dark:text-green-300"
+                      >{{ chatContact.displayName.charAt(0) }}</span>
+                      <div>
+                        <div class="font-semibold text-gray-900 dark:text-gray-100">{{ chatContact.displayName }}</div>
+                        <div class="text-xs text-gray-500 dark:text-gray-400">{{ chatContact.status || 'Online' }}</div>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <button
+                        @click="backToList"
+                        class="px-3 py-2 rounded-sm bg-gray-200 dark:bg-gray-700 text-sm hover:bg-gray-300 dark:hover:bg-gray-600"
+                      >
+                        Kembali
+                      </button>
+                    </div>
+                  </div>
+
+                  <!-- Pesan -->
+                  <div
+                    ref="messageArea"
+                    class="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50 dark:bg-gray-900"
+                  >
+                    <div
+                      v-for="msg in chatMessages"
+                      :key="msg.id"
+                      class="max-w-[80%]"
+                      :class="
+                        msg.isOutgoing
+                          ? 'ml-auto text-right'
+                          : 'mr-auto text-left'
+                      "
+                    >
+                      <div
+                        :class="
+                          msg.isOutgoing
+                            ? 'bg-green-500 text-white rounded-2xl rounded-tl-sm'
+                            : 'bg-gray-200 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-2xl rounded-tr-sm'
+                        "
+                        class="px-4 py-2 inline-block text-sm"
+                      >
+                        <span>{{ msg.message_text }}</span>
+                        <div
+                          class="text-[10px] opacity-60 mt-1"
+                          :class="msg.isOutgoing ? 'text-right' : 'text-left'"
+                        >{{ msg.time }}</div>
+                      </div>
+                    </div>
+                    <div
+                      v-show="chatMessages.length === 0"
+                      class="text-center text-sm text-gray-400 dark:text-gray-500 mt-10"
+                    >
+                      Belum ada pesan
+                    </div>
+                  </div>
+
+                  <!-- Input kirim -->
+                  <div class="px-4 py-3 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
+                    <div class="flex gap-2">
+                      <input
+                        v-model="lcMessage"
+                        @keyup.enter="sendChatMessage"
+                        type="text"
+                        placeholder="Ketik pesan..."
+                        class="flex-1 px-4 py-2.5 rounded-lg border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-900 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                      />
+                      <button
+                        @click="sendChatMessage"
+                        :disabled="!lcMessage.trim() || sendingChat"
+                        class="px-4 py-2.5 rounded-lg bg-green-500 hover:bg-green-600 text-white text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        Kirim
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div v-show="tab === 'docs'" class="space-y-4">
+            <div
+              v-for="doc in apiDocs"
+              :key="doc.path + doc.method"
+              class="border border-gray-200 dark:border-gray-700 rounded-sm p-3"
+            >
+              <div class="flex items-center gap-2 mb-2">
+                <span
+                  :class="
+                    doc.method === 'GET'
+                      ? 'bg-blue-100 text-blue-700'
+                      : 'bg-green-100 text-green-700'
+                  "
+                  class="px-2 py-1 rounded-sm text-xs font-bold"
+                >{{ doc.method }}</span>
+                <span class="font-mono text-sm">{{ doc.path }}</span>
+              </div>
+              <p class="text-sm text-gray-600 dark:text-gray-400 mb-2">{{ doc.desc }}</p>
+              <p class="text-xs font-medium mb-1">Body/Params:</p>
+              <pre
+                class="bg-gray-50 dark:bg-gray-900 rounded-sm p-2 text-xs overflow-x-auto"
+              >{{ doc.body }}</pre>
+              <p class="text-xs font-medium mt-2 mb-1">Contoh Response:</p>
+              <pre
+                class="bg-gray-50 dark:bg-gray-900 rounded-sm p-2 text-xs overflow-x-auto"
+              >{{ doc.response }}</pre>
+            </div>
           </div>
 
           <div class="bg-gray-50 dark:bg-gray-900 rounded-sm p-3">
             <p class="text-sm font-medium mb-1">Respon JSON Terakhir</p>
-            <pre
-              class="text-xs overflow-x-auto"
-              x-text="pretty(response)"
-            ></pre>
+            <pre class="text-xs overflow-x-auto">{{ pretty(response) }}</pre>
           </div>
         </section>
       </main>
-    </div>
 
-    <div
-      x-show="qrOpen"
-      x-transition
-      class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50"
-    >
       <div
-        class="bg-white dark:bg-gray-800 rounded-sm shadow-xl max-w-sm w-full p-6 space-y-4"
+        v-show="qrOpen"
+        class="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50"
       >
-        <div class="flex items-center justify-between">
-          <h3 class="text-lg font-semibold">
-            Scan QR - <span x-text="qrSessionId"></span>
-          </h3>
-          <button
-            @click="qrOpen = false"
-            class="px-2 py-1 rounded bg-gray-200 dark:bg-gray-700 text-sm"
-          >
-            Tutup
-          </button>
+        <div
+          class="bg-white dark:bg-gray-800 rounded-sm shadow-xl max-w-sm w-full p-6 space-y-4"
+        >
+          <div class="flex items-center justify-between">
+            <h3 class="text-lg font-semibold">
+              Scan QR - {{ qrSessionId }}
+            </h3>
+            <button
+              @click="qrOpen = false"
+              class="px-2 py-1 rounded bg-gray-200 dark:bg-gray-700 text-sm"
+            >
+              Tutup
+            </button>
+          </div>
+          <div class="flex justify-center">
+            <img
+              :src="qrCode"
+              alt="QR Code"
+              class="w-64 h-64 bg-white p-2 rounded-sm"
+            />
+          </div>
+          <p class="text-sm text-center text-gray-500 dark:text-gray-400">
+            Status otomatis diperbarui setiap 3 detik hingga CONNECTED. Jika QR
+            kedaluwarsa, gunakan tombol Scan Ulang.
+          </p>
         </div>
-        <div class="flex justify-center">
-          <img
-            :src="qrCode"
-            alt="QR Code"
-            class="w-64 h-64 bg-white p-2 rounded-sm"
-          />
-        </div>
-        <p class="text-sm text-center text-gray-500 dark:text-gray-400">
-          Status otomatis diperbarui setiap 3 detik hingga CONNECTED. Jika QR
-          kedaluwarsa, gunakan tombol Scan Ulang.
-        </p>
       </div>
     </div>
 
     <script>
-      function dashboard() {
-        return {
-          sessions: [],
-          stats: {
+      const { createApp, ref, computed, onMounted, watch, nextTick } = Vue;
+
+      createApp({
+        setup() {
+          const sessions = ref([]);
+          const stats = ref({
             total_sessions: 0,
             active_sessions: 0,
             disconnected_sessions: 0,
             pending_queue: 0,
-          },
-          sessionId: "",
-          webhookUrl: "",
-          qrOpen: false,
-          qrCode: "",
-          qrSessionId: "",
-          tab: "text",
-          sendType: "text",
-          to: "",
-          message: "",
-          mediaUrl: "",
-          caption: "",
-          asyncMode: false,
-          fileType: "",
-          fileCaption: "",
-          selectedSession: "",
-          bulkSession: "",
-          bulkNumbers: "",
-          infoSession: "",
-          results: [],
-          contacts: [],
-          groups: [],
-          apiDocs: [
+          });
+          const sessionId = ref('');
+          const webhookUrl = ref('');
+          const qrOpen = ref(false);
+          const qrCode = ref('');
+          const qrSessionId = ref('');
+          const tab = ref('text');
+          const sendType = ref('text');
+          const to = ref('');
+          const message = ref('');
+          const mediaUrl = ref('');
+          const caption = ref('');
+          const asyncMode = ref(false);
+          const fileType = ref('');
+          const fileCaption = ref('');
+          const selectedSession = ref('');
+          const bulkSession = ref('');
+          const bulkNumbers = ref('');
+          const infoSession = ref('');
+          const results = ref([]);
+          const contacts = ref([]);
+          const groups = ref([]);
+          const apiDocs = ref([
             {
-              method: "POST",
-              path: "/api/session/start",
-              desc: "Memulai sesi dan mendapatkan QR code.",
+              method: 'POST',
+              path: '/api/session/start',
+              desc: 'Memulai sesi dan mendapatkan QR code.',
               body: '{ "session_id": "nomor_1" }',
               response:
                 '{ "status": "QR_READY", "qr_code": "data:image/png;base64,...", "api_key": "sk_..." }',
             },
             {
-              method: "GET",
-              path: "/api/session/status/:session_id",
-              desc: "Status koneksi, JID, nama profil, antrean.",
-              body: "Param path: session_id",
+              method: 'GET',
+              path: '/api/session/status/:session_id',
+              desc: 'Status koneksi, JID, nama profil, antrean.',
+              body: 'Param path: session_id',
               response:
                 '{ "status": true, "status_text": "CONNECTED", "jid": "628...@s.whatsapp.net", "pending_queue": 0 }',
             },
             {
-              method: "DELETE",
-              path: "/api/session/logout/:session_id",
-              desc: "Logout dan hapus sesi.",
-              body: "Param path: session_id",
+              method: 'DELETE',
+              path: '/api/session/logout/:session_id',
+              desc: 'Logout dan hapus sesi.',
+              body: 'Param path: session_id',
               response:
                 '{ "status": true, "message": "Sesi berhasil logout..." }',
             },
             {
-              method: "POST",
-              path: "/api/number/check",
-              desc: "Cek registrasi nomor (maks 100).",
+              method: 'POST',
+              path: '/api/number/check',
+              desc: 'Cek registrasi nomor (maks 100).',
               body: '{ "session_id": "nomor_1", "numbers": ["0812..."] }',
               response:
                 '{ "status": true, "results": [{ "input_number": "0812...", "is_registered": true, "jid": "628...@s.whatsapp.net" }] }',
             },
             {
-              method: "POST",
-              path: "/api/message/send-text",
-              desc: "Kirim pesan teks (validasi nomor wajib).",
+              method: 'POST',
+              path: '/api/message/send-text',
+              desc: 'Kirim pesan teks (validasi nomor wajib).',
               body: '{ "session_id": "nomor_1", "to": "0812...", "message": "Halo", "async": false }',
               response:
                 '{ "status": true, "message_id": "...", "timestamp": 123 }',
             },
             {
-              method: "POST",
-              path: "/api/message/send-media",
-              desc: "Kirim media dari URL.",
+              method: 'POST',
+              path: '/api/message/send-media',
+              desc: 'Kirim media dari URL.',
               body: '{ "session_id", "to", "media_url", "caption", "type": "image|document", "async" }',
               response:
                 '{ "status": true, "file_name": "...", "message_id": "..." }',
             },
             {
-              method: "POST",
-              path: "/api/message/send-file",
-              desc: "Upload file langsung (multipart).",
+              method: 'POST',
+              path: '/api/message/send-file',
+              desc: 'Upload file langsung (multipart).',
               body: "form-data: session_id, to, file, type, caption, async",
               response:
                 '{ "status": true, "file_name": "...", "message_id": "..." }',
             },
             {
-              method: "GET",
-              path: "/api/contacts/:session_id",
-              desc: "Daftar kontak.",
-              body: "Param path: session_id",
+              method: 'GET',
+              path: '/api/contacts/:session_id',
+              desc: 'Daftar kontak.',
+              body: 'Param path: session_id',
               response: '{ "status": true, "total": 10, "contacts": [...] }',
             },
             {
-              method: "GET",
-              path: "/api/groups/:session_id",
-              desc: "Daftar grup.",
-              body: "Param path: session_id",
+              method: 'GET',
+              path: '/api/groups/:session_id',
+              desc: 'Daftar grup.',
+              body: 'Param path: session_id',
               response: '{ "status": true, "total": 3, "groups": [...] }',
             },
-            { method: 'GET', path: '/api/messages/incoming/:session_id', desc: 'Daftar pesan masuk (terbaru dulu).', body: 'Param path: session_id', response: '{ "status": true, "total": 5, "messages": [{ "jid": "628...@s.whatsapp.net", "message_text": "Halo", "is_group": false, "timestamp": 1735491600 }] }' },
-          ],
-          response: null,
-          error: "",
-          apiKey: "",
-          showKey: false,
-          examples: { curl: "", php: "", node: "" },
-          dark: false,
-          timer: null,
+            {
+              method: 'GET',
+              path: '/api/messages/incoming/:session_id',
+              desc: 'Daftar pesan masuk (terbaru dulu).',
+              body: 'Param path: session_id',
+              response: '{ "status": true, "total": 5, "messages": [{ "jid": "628...@s.whatsapp.net", "message_text": "Halo", "is_group": false, "timestamp": 1735491600 }] }',
+            },
+          ]);
+          const response = ref(null);
+          const error = ref('');
+          const apiKey = ref('');
+          const showKey = ref(false);
+          const examples = ref({ curl: '', php: '', node: '' });
+          const dark = ref(false);
+          const timer = ref(null);
 
-          async init() {
-            this.dark = localStorage.getItem("wa-dashboard-theme") === "dark";
-            if (this.dark) {
-              document.documentElement.classList.add("dark");
+          // Live Chat state
+          const liveConversations = ref([]);
+          const filteredConversations = ref([]);
+          const lcSearch = ref('');
+          const selectedJID = ref('');
+          const liveChatSession = ref('');
+          const liveChatJID = ref('');
+          const chatContact = ref({ displayName: '', phone: '', jid: '', status: 'Online' });
+          const chatMessages = ref([]);
+          const lcMessage = ref('');
+          const sendingChat = ref(false);
+          const messageArea = ref(null);
+
+          // Helpers
+          const extractPhone = (jid) => {
+            if (!jid) return '';
+            for (const suffix of [
+              '@s.whatsapp.net',
+              '@lid',
+              '@g.us',
+              '@broadcast',
+              '@newsletter',
+              '@us',
+            ]) {
+              if (jid.endsWith(suffix)) return jid.slice(0, -suffix.length);
             }
+            const idx = jid.indexOf('@');
+            return idx >= 0 ? jid.slice(0, idx) : jid;
+          };
+
+          const pretty = (value) => {
             try {
-              await this.refreshAll();
-              const info = await this.api("/admin/api/info");
-              this.apiKey = info.api_key || "";
-              this.examples = info.examples || this.examples;
-              if (this.sessions.length && !this.selectedSession) {
-                const connected = this.sessions.find(
-                  (s) => s.status === "CONNECTED",
-                );
-                this.selectedSession = connected
-                  ? connected.session_id
-                  : this.sessions[0].session_id;
-                this.bulkSession = this.selectedSession;
-              }
+              return JSON.stringify(value, null, 2);
             } catch (e) {
-              this.error = e.message;
+              return String(value);
             }
-            this.timer = setInterval(() => {
-              this.refreshSessions();
-              this.refreshStats();
-              if (this.qrOpen) {
-                this.checkQr();
-              }
-            }, 3000);
-          },
+          };
 
-          toggleTheme() {
-            document.documentElement.classList.toggle("dark");
-            const isDark = document.documentElement.classList.contains("dark");
-            localStorage.setItem(
-              "wa-dashboard-theme",
-              isDark ? "dark" : "light",
-            );
-          },
+          const copy = (value) => {
+            if (!value) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(value);
+            } else {
+              const textarea = document.createElement('textarea');
+              textarea.value = value;
+              document.body.appendChild(textarea);
+              textarea.select();
+              document.execCommand('copy');
+              document.body.removeChild(textarea);
+            }
+          };
 
-          async api(url, options) {
+          const api = async (url, options) => {
             const response = await fetch(
               url,
-              Object.assign({ credentials: "same-origin" }, options || {}),
+              Object.assign({ credentials: 'same-origin' }, options || {}),
             );
             let data = null;
             try {
@@ -941,354 +1055,596 @@
               data = null;
             }
             if (response.status === 401) {
-              window.location.href = "/login";
-              throw new Error("Sesi habis, silakan login ulang");
+              window.location.href = '/login';
+              throw new Error('Sesi habis, silakan login ulang');
             }
             if (!response.ok || (data && data.status === false)) {
               throw new Error(
-                (data && data.message) ||
-                  "Request gagal (" + response.status + ")",
+                (data && data.message) || 'Request gagal (' + response.status + ')',
               );
             }
             return data || {};
-          },
+          };
 
-          async refreshAll() {
-            await Promise.all([this.refreshStats(), this.refreshSessions()]);
-            if (!this.selectedSession && this.sessions.length) {
-              const connected = this.sessions.find(
-                (s) => s.status === "CONNECTED",
-              );
-              this.selectedSession = connected
-                ? connected.session_id
-                : this.sessions[0].session_id;
-              this.bulkSession = this.selectedSession;
+          const init = async () => {
+            dark.value = localStorage.getItem('wa-dashboard-theme') === 'dark';
+            if (dark.value) {
+              document.documentElement.classList.add('dark');
             }
-          },
-
-          async refreshStats() {
             try {
-              this.stats = await this.api("/admin/api/stats");
-            } catch (e) {
-              this.error = e.message;
-            }
-          },
-
-          async refreshSessions() {
-            try {
-              const data = await this.api("/admin/api/sessions");
-              this.sessions = data.sessions || [];
-              if (!this.infoSession && this.sessions.length) {
-                this.infoSession =
-                  this.selectedSession || this.sessions[0].session_id;
+              await refreshAll();
+              const info = await api('/admin/api/info');
+              apiKey.value = info.api_key || '';
+              examples.value = info.examples || examples.value;
+              if (sessions.value.length && !selectedSession.value) {
+                const connected = sessions.value.find((s) => s.status === 'CONNECTED');
+                selectedSession.value = connected
+                  ? connected.session_id
+                  : sessions.value[0].session_id;
+                bulkSession.value = selectedSession.value;
               }
             } catch (e) {
-              this.error = e.message;
+              error.value = e.message;
             }
-          },
+            timer.value = setInterval(() => {
+              refreshSessions();
+              refreshStats();
+              loadConversations();
+              if (qrOpen.value) {
+                checkQr();
+              }
+            }, 3000);
+          };
 
-          async startSession() {
-            if (!this.sessionId) {
-              this.response = { error: "session_id wajib diisi" };
+          const toggleTheme = () => {
+            document.documentElement.classList.toggle('dark');
+            const isDark = document.documentElement.classList.contains('dark');
+            localStorage.setItem('wa-dashboard-theme', isDark ? 'dark' : 'light');
+            dark.value = isDark;
+          };
+
+          const refreshAll = async () => {
+            await Promise.all([refreshStats(), refreshSessions()]);
+            await loadConversations();
+            if (!selectedSession.value && sessions.value.length) {
+              const connected = sessions.value.find((s) => s.status === 'CONNECTED');
+              selectedSession.value = connected
+                ? connected.session_id
+                : sessions.value[0].session_id;
+              bulkSession.value = selectedSession.value;
+            }
+          };
+
+          const refreshStats = async () => {
+            try {
+              stats.value = await api('/admin/api/stats');
+            } catch (e) {
+              error.value = e.message;
+            }
+          };
+
+          const refreshSessions = async () => {
+            try {
+              const data = await api('/admin/api/sessions');
+              sessions.value = data.sessions || [];
+              if (!infoSession.value && sessions.value.length) {
+                infoSession.value = selectedSession.value || sessions.value[0].session_id;
+              }
+            } catch (e) {
+              error.value = e.message;
+            }
+          };
+
+          const startSession = async () => {
+            if (!sessionId.value) {
+              response.value = { error: 'session_id wajib diisi' };
               return;
             }
-            this.error = "";
+            error.value = '';
             try {
-              const data = await this.api("/admin/api/sessions/start", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
+              const data = await api('/admin/api/sessions/start', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                  session_id: this.sessionId,
-                  webhook_url: this.webhookUrl,
+                  session_id: sessionId.value,
+                  webhook_url: webhookUrl.value,
                 }),
               });
               if (
-                data.status === "CONNECTED" ||
+                data.status === 'CONNECTED' ||
                 (data.is_connected && data.is_logged_in)
               ) {
-                this.qrOpen = false;
-                this.qrCode = "";
-                this.qrSessionId = "";
+                qrOpen.value = false;
+                qrCode.value = '';
+                qrSessionId.value = '';
               } else if (data.qr_code) {
-                this.qrSessionId = this.sessionId;
-                this.qrCode = data.qr_code;
-                this.qrOpen = true;
+                qrSessionId.value = sessionId.value;
+                qrCode.value = data.qr_code;
+                qrOpen.value = true;
               }
-              this.response = data;
-              await this.refreshAll();
+              response.value = data;
+              await refreshAll();
             } catch (e) {
-              this.response = { error: e.message };
+              response.value = { error: e.message };
             }
-          },
+          };
 
-          async startSessionWith(id) {
-            this.sessionId = id;
-            await this.startSession();
-          },
+          const startSessionWith = (id) => {
+            sessionId.value = id;
+            startSession();
+          };
 
-          async checkQr() {
-            if (!this.qrSessionId) {
+          const checkQr = async () => {
+            if (!qrSessionId.value) {
               return;
             }
             try {
-              const data = await this.api(
-                "/admin/api/sessions/" +
-                  encodeURIComponent(this.qrSessionId) +
-                  "/status",
+              const data = await api(
+                '/admin/api/sessions/' +
+                  encodeURIComponent(qrSessionId.value) +
+                  '/status',
               );
               if (
-                data.status_text === "CONNECTED" ||
+                data.status_text === 'CONNECTED' ||
                 (data.is_connected && data.is_logged_in)
               ) {
-                this.qrOpen = false;
-                this.qrCode = "";
-                this.qrSessionId = "";
-                await this.refreshAll();
+                qrOpen.value = false;
+                qrCode.value = '';
+                qrSessionId.value = '';
+                await refreshAll();
               }
             } catch (e) {
-              this.error = e.message;
+              error.value = e.message;
             }
-          },
+          };
 
-          async showStatus(session) {
+          const showStatus = async (session) => {
             try {
-              this.response = await this.api(
-                "/admin/api/sessions/" +
+              response.value = await api(
+                '/admin/api/sessions/' +
                   encodeURIComponent(session.session_id) +
-                  "/status",
+                  '/status',
               );
             } catch (e) {
-              this.response = { error: e.message };
+              response.value = { error: e.message };
             }
-          },
+          };
 
-          async logoutSession(session) {
-            if (!confirm("Hapus sesi " + session.session_id + "?")) {
+          const logoutSession = async (session) => {
+            if (!confirm('Hapus sesi ' + session.session_id + '?')) {
               return;
             }
             try {
-              await this.api(
-                "/admin/api/sessions/" +
+              await api(
+                '/admin/api/sessions/' +
                   encodeURIComponent(session.session_id) +
-                  "/logout",
+                  '/logout',
                 {
-                  method: "DELETE",
+                  method: 'DELETE',
                 },
               );
-              this.response = { message: "Sesi berhasil dihapus" };
-              await this.refreshAll();
+              response.value = { message: 'Sesi berhasil dihapus' };
+              await refreshAll();
             } catch (e) {
-              this.response = { error: e.message };
+              response.value = { error: e.message };
             }
-          },
+          };
 
-          async sendMessage() {
-            if (!this.selectedSession) {
-              this.response = { error: "Pilih sesi aktif terlebih dahulu" };
+          const sendMessage = async () => {
+            if (!selectedSession.value) {
+              response.value = { error: 'Pilih sesi aktif terlebih dahulu' };
               return;
             }
-            if (!this.to) {
-              this.response = { error: "Nomor tujuan wajib diisi" };
+            if (!to.value) {
+              response.value = { error: 'Nomor tujuan wajib diisi' };
               return;
             }
             const payload = {
-              session_id: this.selectedSession,
-              to: this.to,
-              async: this.asyncMode,
+              session_id: selectedSession.value,
+              to: to.value,
+              async: asyncMode.value,
             };
-            let url = "/admin/api/messages/text";
-            if (this.sendType === "text") {
-              if (!this.message) {
-                this.response = { error: "Pesan wajib diisi" };
+            let url = '/admin/api/messages/text';
+            if (sendType.value === 'text') {
+              if (!message.value) {
+                response.value = { error: 'Pesan wajib diisi' };
                 return;
               }
-              payload.message = this.message;
+              payload.message = message.value;
             } else {
-              if (!this.mediaUrl) {
-                this.response = { error: "Media URL wajib diisi" };
+              if (!mediaUrl.value) {
+                response.value = { error: 'Media URL wajib diisi' };
                 return;
               }
-              payload.media_url = this.mediaUrl;
-              payload.caption = this.caption;
-              payload.type = this.sendType;
-              url = "/admin/api/messages/media";
+              payload.media_url = mediaUrl.value;
+              payload.caption = caption.value;
+              payload.type = sendType.value;
+              url = '/admin/api/messages/media';
             }
             try {
-              this.response = { message: "Mengirim..." };
-              const data = await this.api(url, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
+              response.value = { message: 'Mengirim...' };
+              const data = await api(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
               });
-              this.response = data;
-              await this.refreshAll();
+              response.value = data;
+              await refreshAll();
             } catch (e) {
-              this.response = { error: e.message };
+              response.value = { error: e.message };
             }
-          },
+          };
 
-          async checkNumbers() {
-            const numbers = this.bulkNumbers
-              .split("\n")
+          const checkNumbers = async () => {
+            const numbers = bulkNumbers.value
+              .split('\n')
               .map((value) => value.trim())
               .filter(Boolean);
             if (!numbers.length) {
-              this.response = { error: "Masukkan minimal satu nomor" };
+              response.value = { error: 'Masukkan minimal satu nomor' };
               return;
             }
-            const session = this.bulkSession || this.selectedSession;
+            const session = bulkSession.value || selectedSession.value;
             if (!session) {
-              this.response = { error: "Pilih sesi aktif terlebih dahulu" };
+              response.value = { error: 'Pilih sesi aktif terlebih dahulu' };
               return;
             }
             try {
-              const data = await this.api("/admin/api/numbers/check", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
+              const data = await api('/admin/api/numbers/check', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ session_id: session, numbers: numbers }),
               });
-              this.results = data.results || [];
-              this.response = {
-                message: "Pengecekan selesai",
-                total: this.results.length,
+              results.value = data.results || [];
+              response.value = {
+                message: 'Pengecekan selesai',
+                total: results.value.length,
               };
             } catch (e) {
-              this.results = [];
-              this.response = { error: e.message };
+              results.value = [];
+              response.value = { error: e.message };
             }
-          },
+          };
 
-          async loadContacts() {
-            if (!this.selectedSession) {
-              this.response = { error: "Pilih sesi aktif terlebih dahulu" };
+          const loadContacts = async () => {
+            if (!selectedSession.value) {
+              response.value = { error: 'Pilih sesi aktif terlebih dahulu' };
               return;
             }
             try {
-              const data = await this.api(
-                "/admin/api/contacts/" +
-                  encodeURIComponent(this.selectedSession),
+              const data = await api(
+                '/admin/api/contacts/' +
+                  encodeURIComponent(selectedSession.value),
               );
-              this.contacts = data.contacts || [];
-              this.response = {
-                message: "Kontak dimuat",
-                total: this.contacts.length,
+              contacts.value = data.contacts || [];
+              response.value = {
+                message: 'Kontak dimuat',
+                total: contacts.value.length,
               };
             } catch (e) {
-              this.contacts = [];
-              this.response = { error: e.message };
+              contacts.value = [];
+              response.value = { error: e.message };
             }
-          },
+          };
 
-          async loadGroups() {
-            if (!this.selectedSession) {
-              this.response = { error: "Pilih sesi aktif terlebih dahulu" };
+          const loadGroups = async () => {
+            if (!selectedSession.value) {
+              response.value = { error: 'Pilih sesi aktif terlebih dahulu' };
               return;
             }
             try {
-              const data = await this.api(
-                "/admin/api/groups/" + encodeURIComponent(this.selectedSession),
+              const data = await api(
+                '/admin/api/groups/' + encodeURIComponent(selectedSession.value),
               );
-              this.groups = data.groups || [];
-              this.response = {
-                message: "Grup dimuat",
-                total: this.groups.length,
+              groups.value = data.groups || [];
+              response.value = {
+                message: 'Grup dimuat',
+                total: groups.value.length,
               };
             } catch (e) {
-              this.groups = [];
-              this.response = { error: e.message };
+              groups.value = [];
+              response.value = { error: e.message };
             }
-          },
+          };
 
-          async sendFile() {
-            if (!this.selectedSession || !this.to) {
-              this.response = { error: "Pilih sesi dan isi nomor tujuan" };
+          const loadConversations = async () => {
+            const session = selectedSession.value;
+            if (!session) {
+              liveConversations.value = [];
+              filteredConversations.value = [];
               return;
             }
-            const input = this.$refs.fileInput;
+            try {
+              const data = await api(
+                '/admin/api/messages/incoming/' + encodeURIComponent(session),
+              );
+              const messages = data.messages || [];
+              const map = {};
+              messages.forEach((m) => {
+                // Abaikan percakapan yang bukan nomor telepon personal.
+                if (!m.jid || !m.jid.endsWith('@s.whatsapp.net')) {
+                  return;
+                }
+                const phone = m.phone_number || extractPhone(m.jid);
+                if (!phone || !/\d/.test(phone)) {
+                  return;
+                }
+                if (!map[phone]) {
+                  map[phone] = {
+                    jid: m.jid,
+                    phone: phone,
+                    displayName: m.sender_name || phone,
+                    lastMessage: m.message_text || '',
+                    lastTime: m.timestamp || 0,
+                    unread: 0,
+                  };
+                }
+                map[phone].lastMessage = m.message_text || '';
+                map[phone].lastTime = m.timestamp || 0;
+                map[phone].displayName =
+                  m.sender_name || map[phone].displayName || phone;
+              });
+              liveConversations.value = Object.values(map).sort(
+                (a, b) => b.lastTime - a.lastTime,
+              );
+              filterConversations();
+
+              // Auto pilih percakapan pertama jika belum ada yang dipilih.
+              if (!selectedJID.value && liveConversations.value.length) {
+                openConversation(liveConversations.value[0]);
+              }
+            } catch (e) {
+              liveConversations.value = [];
+              filteredConversations.value = [];
+              response.value = { error: e.message };
+            }
+          };
+
+          const filterConversations = () => {
+            const q = lcSearch.value.toLowerCase();
+            filteredConversations.value = liveConversations.value.filter(
+              (c) =>
+                c.displayName.toLowerCase().includes(q) ||
+                c.phone.toLowerCase().includes(q) ||
+                c.jid.toLowerCase().includes(q),
+            );
+          };
+
+          const openConversation = (conv) => {
+            selectedJID.value = conv.jid;
+            liveChatSession.value = selectedSession.value;
+            liveChatJID.value = conv.jid;
+            chatContact.value = {
+              displayName: conv.displayName || conv.phone,
+              phone: conv.phone,
+              jid: conv.jid,
+              status: 'Online',
+            };
+            chatMessages.value = [];
+            lcMessage.value = '';
+            loadChatMessages();
+          };
+
+          const backToList = () => {
+            selectedJID.value = '';
+            liveChatSession.value = '';
+            liveChatJID.value = '';
+            chatMessages.value = [];
+          };
+
+          const loadChatMessages = async () => {
+            const session = selectedSession.value;
+            if (!session || !selectedJID.value) return;
+            try {
+              const data = await api(
+                '/admin/api/messages/conversation/' +
+                  encodeURIComponent(session) +
+                  '/' +
+                  encodeURIComponent(selectedJID.value),
+              );
+              chatMessages.value = (data.messages || []).map((m) => ({
+                id: m.id,
+                message_text: m.message_text || '',
+                time: new Date(m.created_at).toLocaleTimeString('id-ID', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                }),
+                isOutgoing: m.direction === 'out',
+              }));
+              scrollToBottom();
+            } catch (e) {
+              response.value = { error: e.message };
+            }
+          };
+
+          const sendChatMessage = async () => {
+            const text = lcMessage.value.trim();
+            if (!text || !selectedSession.value || !selectedJID.value) return;
+            sendingChat.value = true;
+            try {
+              const r = await fetch('/admin/api/messages/text', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  session_id: selectedSession.value,
+                  to: chatContact.value.phone,
+                  message: text,
+                  async: true,
+                }),
+              });
+              const data = await r.json();
+              if (!r.ok || data.status === false) {
+                throw new Error(data.message || 'Gagal mengirim');
+              }
+              lcMessage.value = '';
+              chatMessages.value.push({
+                id: Date.now(),
+                message_text: text,
+                time: new Date().toLocaleTimeString('id-ID', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                }),
+                isOutgoing: true,
+              });
+              scrollToBottom();
+              await loadConversations();
+            } catch (e) {
+              response.value = { error: e.message };
+            } finally {
+              sendingChat.value = false;
+            }
+          };
+
+          const scrollToBottom = () => {
+            nextTick(() => {
+              const area = messageArea.value;
+              if (area) area.scrollTop = area.scrollHeight;
+            });
+          };
+
+          const sendFile = async () => {
+            if (!selectedSession.value || !to.value) {
+              response.value = { error: 'Pilih sesi dan isi nomor tujuan' };
+              return;
+            }
+            const input = fileInput.value;
             if (!input || !input.files || !input.files.length) {
-              this.response = { error: "Pilih file terlebih dahulu" };
+              response.value = { error: 'Pilih file terlebih dahulu' };
               return;
             }
             const formData = new FormData();
-            formData.append("session_id", this.selectedSession);
-            formData.append("to", this.to);
-            formData.append("file", input.files[0]);
-            if (this.fileType) formData.append("type", this.fileType);
-            if (this.fileCaption) formData.append("caption", this.fileCaption);
-            formData.append("async", this.asyncMode ? "true" : "false");
+            formData.append('session_id', selectedSession.value);
+            formData.append('to', to.value);
+            formData.append('file', input.files[0]);
+            if (fileType.value) formData.append('type', fileType.value);
+            if (fileCaption.value) formData.append('caption', fileCaption.value);
+            formData.append('async', asyncMode.value ? 'true' : 'false');
             try {
-              this.response = { message: "Mengunggah..." };
-              const r = await fetch("/admin/api/messages/file", {
-                method: "POST",
-                credentials: "same-origin",
+              response.value = { message: 'Mengunggah...' };
+              const r = await fetch('/admin/api/messages/file', {
+                method: 'POST',
+                credentials: 'same-origin',
                 body: formData,
               });
               const data = await r.json();
               if (!r.ok || (data && data.status === false)) {
                 throw new Error(
-                  (data && data.message) || "Request gagal (" + r.status + ")",
+                  (data && data.message) || 'Request gagal (' + r.status + ')',
                 );
               }
-              this.response = data;
-              await this.refreshAll();
+              response.value = data;
+              await refreshAll();
             } catch (e) {
-              this.response = { error: e.message };
+              response.value = { error: e.message };
             }
-          },
+          };
 
-          async loadInfo() {
-            const session = this.infoSession || this.selectedSession;
+          const loadInfo = async () => {
+            const session = infoSession.value || selectedSession.value;
             if (!session) {
-              this.apiKey = "";
-              this.examples = { curl: "", php: "", node: "" };
+              apiKey.value = '';
+              examples.value = { curl: '', php: '', node: '' };
               return;
             }
             try {
-              const data = await this.api(
-                "/admin/api/info?session_id=" + encodeURIComponent(session),
+              const data = await api(
+                '/admin/api/info?session_id=' + encodeURIComponent(session),
               );
-              this.apiKey = data.api_key || "";
-              this.examples = data.examples || this.examples;
+              apiKey.value = data.api_key || '';
+              examples.value = data.examples || examples.value;
             } catch (e) {
-              this.response = { error: e.message };
+              response.value = { error: e.message };
             }
-          },
+          };
 
-          async logout() {
+          const logout = async () => {
             try {
-              await fetch("/logout", {
-                method: "POST",
-                credentials: "same-origin",
+              await fetch('/logout', {
+                method: 'POST',
+                credentials: 'same-origin',
               });
             } catch (e) {}
-            window.location.href = "/login";
-          },
+            window.location.href = '/login';
+          };
 
-          pretty(value) {
-            try {
-              return JSON.stringify(value, null, 2);
-            } catch (e) {
-              return String(value);
-            }
-          },
+          onMounted(init);
 
-          copy(value) {
-            if (!value) {
-              return;
-            }
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(value);
-            } else {
-              const textarea = document.createElement("textarea");
-              textarea.value = value;
-              document.body.appendChild(textarea);
-              textarea.select();
-              document.execCommand("copy");
-              document.body.removeChild(textarea);
-            }
-          },
-        };
-      }
+          return {
+            sessions,
+            stats,
+            sessionId,
+            webhookUrl,
+            qrOpen,
+            qrCode,
+            qrSessionId,
+            tab,
+            sendType,
+            to,
+            message,
+            mediaUrl,
+            caption,
+            asyncMode,
+            fileType,
+            fileCaption,
+            selectedSession,
+            bulkSession,
+            bulkNumbers,
+            infoSession,
+            results,
+            contacts,
+            groups,
+            apiDocs,
+            response,
+            error,
+            apiKey,
+            showKey,
+            examples,
+            dark,
+            timer,
+            // Live Chat
+            liveConversations,
+            filteredConversations,
+            lcSearch,
+            selectedJID,
+            liveChatSession,
+            liveChatJID,
+            chatContact,
+            chatMessages,
+            lcMessage,
+            sendingChat,
+            messageArea,
+            // Methods
+            init,
+            toggleTheme,
+            refreshAll,
+            refreshStats,
+            refreshSessions,
+            startSession,
+            startSessionWith,
+            checkQr,
+            showStatus,
+            logoutSession,
+            sendMessage,
+            checkNumbers,
+            loadContacts,
+            loadGroups,
+            loadConversations,
+            filterConversations,
+            openConversation,
+            backToList,
+            loadChatMessages,
+            sendChatMessage,
+            scrollToBottom,
+            sendFile,
+            loadInfo,
+            logout,
+            pretty,
+            copy,
+            extractPhone,
+          };
+        },
+      }).mount('#app');
     </script>
   </body>
 </html>

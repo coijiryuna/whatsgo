@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"log"
 	"strings"
 
 	"github.com/gofiber/fiber/v2"
@@ -87,8 +88,18 @@ func SessionAPIKeyAuth(manager *whatsapp.SessionManager, masterKey string) fiber
 				sessionID = strings.TrimSpace(body.SessionID)
 			}
 		}
+		// Fallback: ekstrak session_id dari path (contoh: /api/messages/incoming/:session_id)
+		if sessionID == "" {
+			path := strings.Trim(c.Path(), "/")
+			parts := strings.Split(path, "/")
+			if len(parts) > 0 {
+				sessionID = parts[len(parts)-1]
+			}
+		}
 
-		if sessionID == "" || !manager.ValidateAPIKey(providedKey, sessionID) {
+		log.Printf("[SessionAPIKeyAuth] path=%s session_id=%q provided_key=%q", c.Path(), sessionID, providedKey)
+
+		if sessionID == "" || !manager.ValidateAPIKey(c.Context(), providedKey, sessionID) {
 			return c.Status(fiber.StatusUnauthorized).JSON(fiber.Map{
 				"status":  false,
 				"message": "API Key tidak valid untuk session_id tersebut",

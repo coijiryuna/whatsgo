@@ -107,14 +107,42 @@ func (m *SessionManager) SetWebhookURL(sessionID, url string) {
 	}
 }
 
-// ValidateAPIKey memeriksa apakah key cocok dengan sesi.
-func (m *SessionManager) ValidateAPIKey(key, sessionID string) bool {
+// ValidateAPIKey memeriksa apakah key cocok dengan sesi (memori dulu, lalu database).
+func (m *SessionManager) ValidateAPIKey(ctx context.Context, key, sessionID string) bool {
 	if key == "" || sessionID == "" {
+		log.Printf("[ValidateAPIKey] key atau session_id kosong: key=%q session=%q", key, sessionID)
 		return false
 	}
+
+	// Cek memori terlebih dahulu.
 	m.mu.RLock()
-	defer m.mu.RUnlock()
-	return m.apiKeys[sessionID] == key
+	memKey, memOk := m.apiKeys[sessionID]
+	m.mu.RUnlock()
+
+	if memOk && memKey == key {
+		log.Printf("[ValidateAPIKey] session=%q match in memory", sessionID)
+		return true
+	}
+	if memOk {
+		log.Printf("[ValidateAPIKey] session=%q memory key=%q provided=%q mismatch", sessionID, memKey, key)
+	}
+
+	// Fallback ke database agar kunci per-session yang baru disimpan tetap valid.
+	dbKey, err := m.repo.GetAPIKey(ctx, sessionID)
+	if err != nil {
+		log.Printf("[ValidateAPIKey] session=%q DB error: %v", sessionID, err)
+		return false
+	}
+	if dbKey == "" {
+		log.Printf("[ValidateAPIKey] session=%q DB returned empty key", sessionID)
+		return false
+	}
+	if dbKey == key {
+		log.Printf("[ValidateAPIKey] session=%q DB match OK", sessionID)
+		return true
+	}
+	log.Printf("[ValidateAPIKey] session=%q DB mismatch: db=%q provided=%q", sessionID, dbKey, key)
+	return false
 }
 
 // GetOrCreateClient mengembalikan klien yang ada atau membuat device store baru jika belum ada.
@@ -145,7 +173,7 @@ func (m *SessionManager) SaveSessionMapping(ctx context.Context, sessionID strin
 		m.webhookURLs[sessionID] = webhookURL
 		m.mu.Unlock()
 	}
-	return m.repo.Upsert(ctx, sessionID, jid.String(), apiKey, owner, webhookURL)
+	return m.repo.Upsert(ctx, sessionID, normalizeJID(jid.String()), apiKey, owner, webhookURL)
 }
 
 // RestoreAllSessions memuat ulang seluruh sesi dari PostgreSQL dan menyambungkannya kembali.
@@ -163,13 +191,13 @@ func (m *SessionManager) RestoreAllSessions(ctx context.Context) (int, error) {
 	deviceByJID := make(map[string]*store.Device, len(devices))
 	for _, dev := range devices {
 		if dev.ID != nil {
-			deviceByJID[dev.ID.String()] = dev
+			deviceByJID[normalizeJID(dev.ID.String())] = dev
 		}
 	}
 
 	restoredCount := 0
 	for _, rec := range records {
-		dev, ok := deviceByJID[rec.DeviceJID]
+		dev, ok := deviceByJID[normalizeJID(rec.DeviceJID)]
 		if !ok {
 			_ = m.repo.Delete(ctx, rec.SessionID)
 			log.Printf("[session:%s] device %s tidak ditemukan di sqlstore, mapping dibersihkan", rec.SessionID, rec.DeviceJID)
@@ -186,7 +214,7 @@ func (m *SessionManager) RestoreAllSessions(ctx context.Context) (int, error) {
 		} else {
 			key := m.GetOrCreateAPIKey(rec.SessionID)
 			saveCtx, cancel := context.WithTimeout(ctx, 5*time.Second)
-			_ = m.repo.Upsert(saveCtx, rec.SessionID, rec.DeviceJID, key, "", rec.WebhookURL)
+			_ = m.repo.Upsert(saveCtx, rec.SessionID, normalizeJID(rec.DeviceJID), key, "", rec.WebhookURL)
 			cancel()
 		}
 
@@ -299,15 +327,18 @@ func (m *SessionManager) newBoundClient(sessionID string, deviceStore *store.Dev
 			// Simpan pesan masuk ke database.
 			if m.incomingRepo != nil {
 				insertCtx, cancel := context.WithTimeout(m.baseCtx, 10*time.Second)
-				_ = m.incomingRepo.Insert(insertCtx, sessionID, evt.Info.Chat.String(), ExtractMessageText(evt), evt.Info.IsGroup, evt.Info.Timestamp.Unix())
+				jid := resolveMessageJID(evt.Info)
+				phoneNumber := ExtractPhoneNumberFromJID(jid)
+				_ = m.incomingRepo.Insert(insertCtx, sessionID, jid, phoneNumber, evt.Info.PushName, ExtractMessageText(evt), evt.Info.IsGroup, "in", evt.Info.Timestamp.Unix())
 				cancel()
 			}
 			if !m.webhook.Enabled() && m.GetWebhookURL(sessionID) == "" {
 				return
 			}
+			jid := resolveMessageJID(evt.Info)
 			m.webhook.DispatchAsync(m.baseCtx, m.GetWebhookURL(sessionID), WebhookPayload{
 				SessionID:   sessionID,
-				From:        evt.Info.Chat.String(),
+				From:        jid,
 				SenderName:  evt.Info.PushName,
 				MessageText: ExtractMessageText(evt),
 				Timestamp:   evt.Info.Timestamp.Unix(),
@@ -317,6 +348,51 @@ func (m *SessionManager) newBoundClient(sessionID string, deviceStore *store.Dev
 	})
 
 	return cli
+}
+
+// resolveMessageJID memilih JID percakapan yang bisa di-rout (@s.whatsapp.net atau @g.us),
+// melewati @lid (identifier perangkat tersambung yang bukan nomor telepon yang valid).
+// Hasil dikembalikan dalam bentuk bersih (tanpa suffix :device_id multi-device)
+// agar incoming dan outgoing untuk nomor yang sama share jid yang identik.
+func resolveMessageJID(info types.MessageInfo) string {
+	candidates := []string{
+		info.Chat.String(),
+		info.Sender.String(),
+		info.SenderAlt.String(),
+		info.RecipientAlt.String(),
+	}
+	for _, c := range candidates {
+		if c != "" && !strings.HasSuffix(c, "@lid") {
+			return normalizeJID(c)
+		}
+	}
+	// Fallback terakhir: gunakan Chat meskipun @lid (tidak bisa dibalas, tapi tetap tersimpan).
+	if info.Chat.String() != "" {
+		return normalizeJID(info.Chat.String())
+	}
+	return ""
+}
+
+// normalizeJID menghapus suffix :device_id dari JID multi-device dan menormalisasi
+// awalan lokal Indonesia 08... -> 628... agar incoming dan outgoing untuk nomor yang
+// sama share jid yang identik.
+// Contoh: 6289667857984:5@s.whatsapp.net -> 6289667857984@s.whatsapp.net
+// Contoh: 089667857984@s.whatsapp.net -> 6289667857984@s.whatsapp.net
+func normalizeJID(jid string) string {
+	idx := strings.Index(jid, "@")
+	if idx < 0 {
+		return jid
+	}
+	local := jid[:idx]
+	server := jid[idx:]
+	if colon := strings.LastIndex(local, ":"); colon >= 0 {
+		local = local[:colon]
+	}
+	// Normalisasi awalan lokal Indonesia 08... -> 628... untuk chat personal.
+	if server == "@s.whatsapp.net" && strings.HasPrefix(local, "08") {
+		local = "62" + local[1:]
+	}
+	return local + server
 }
 
 func (m *SessionManager) scheduleReconnect(sessionID string, cli *whatsmeow.Client) {
